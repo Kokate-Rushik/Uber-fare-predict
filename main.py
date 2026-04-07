@@ -1,12 +1,9 @@
 import streamlit as st
 import pandas as pd
 import pickle
-
+import sklearn
 
 st.title("Uber fare prediction")
-
-
-
 
 passenger_count = st.number_input("Enter the number of passengers", min_value=1, max_value=6, step=1)
 distance_travelled = st.number_input("Enter the distance travelled in kms", min_value=0.1, max_value=100.0, step=0.1)
@@ -17,7 +14,13 @@ pickup_hour = st.number_input("Enter the pickup hour", min_value=0, max_value=23
 
 
 # # load the model
-model = pickle.load(open("models/decision_tree_model.pkl", "rb"))
+with open("models/decision_tree_model.pkl", "rb") as f:
+    try:
+        model = pickle.load(f)
+    except (ValueError, AttributeError):
+        # This is a last-resort trick if the internal structure changed
+        import streamlit as st
+        st.error("Model version mismatch. Please re-run the training script.")
 
 predict_button = st.button("Predict")
 
